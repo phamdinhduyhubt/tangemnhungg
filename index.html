@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>8/3 Tặng Nhung</title>
+    <style>
+        :root {
+            --pink: #ff4d94;
+            --blue: #00d4ff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+
+        body {
+            height: 100vh;
+            background: #0a0a1a;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Nền sao lấp lánh */
+        .stars {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+        }
+
+        h1 {
+            color: white;
+            margin-bottom: 40px;
+            text-shadow: 0 0 15px var(--pink);
+            font-size: 1.8rem;
+            letter-spacing: 2px;
+        }
+
+        /* Container chứa 2 ô song song */
+        .container {
+            display: flex;
+            gap: 20px;
+            perspective: 1000px;
+        }
+
+        .card {
+            width: 180px;
+            height: 260px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        /* Hiệu ứng khi chỉ vào card */
+        .card:hover {
+            transform: translateY(-15px) rotateY(10deg);
+            border-color: var(--color);
+            box-shadow: 0 0 30px var(--color);
+        }
+
+        .card i { font-size: 3.5rem; margin-bottom: 15px; }
+
+        .card span {
+            color: white;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+
+        /* Modal nội dung */
+        #content-box {
+            display: none;
+            position: fixed;
+            width: 320px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            text-align: center;
+            z-index: 100;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+            animation: popIn 0.5s forwards;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        #content-box h2 { color: #333; margin-bottom: 15px; font-size: 1.4rem; }
+        #content-box p { color: #555; line-height: 1.6; font-size: 1.05rem; }
+
+        .close-btn {
+            margin-top: 20px;
+            background: #333;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        /* Lớp phủ mờ nền */
+        #overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 90;
+        }
+
+        /* Hạt lấp lánh */
+        .dot {
+            position: absolute;
+            width: 4px; height: 4px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: move linear infinite;
+        }
+        @keyframes move { to { transform: translateY(-100vh); } }
+    </style>
+</head>
+<body>
+
+    <div class="stars" id="stars-container"></div>
+    <h1>CHO NHUNG CHỌN NÈ 🎁</h1>
+
+    <div class="container">
+        <div class="card" style="--color: var(--pink);" onclick="openBox('love')">
+            <div style="font-size: 4rem;">🌸</div>
+            <span>Dịu Dàng</span>
+        </div>
+
+        <div class="card" style="--color: var(--blue);" onclick="openBox('troll')">
+            <div style="font-size: 4rem;">😜</div>
+            <span>Cà Khịa</span>
+        </div>
+    </div>
+
+    <div id="overlay" onclick="closeBox()"></div>
+    <div id="content-box">
+        <h2 id="title"></h2>
+        <p id="text"></p>
+        <button class="close-btn" onclick="closeBox()">Đóng lại</button>
+    </div>
+
+    <script>
+        const data = {
+            love: {
+                title: "Gửi Nhung xinh gái  💖",
+                text: "Chúc Nhung ngày 8/3 thật rạng rỡ nhé! Mong em luôn xinh đẹp, học giỏi và lúc nào cũng cười tươi như thế này. Anh trai sẽ luôn đứng sau bảo vệ và ủng hộ em hết mình. Thương em lắm!"
+            },
+            troll: {
+                title: "Gửi Nhung 'lười như lợn ' 🙄",
+                text: "Chúc mừng 8/3 Nhung nhé! Chúc em bớt lười, bớt bắt nạt trang lại cho nhà cửa yên ấm. Lo mà học đi, sau này giàu nhớ nuôi lại anh trai là được. Đùa thôi, mãi là cô em gái quý hóa của anh!"
+            }
+        };
+
+        function openBox(type) {
+            document.getElementById('title').innerText = data[type].title;
+            document.getElementById('text').innerText = data[type].text;
+            document.getElementById('overlay').style.display = 'block';
+            document.getElementById('content-box').style.display = 'block';
+            
+            // Đổi màu tiêu đề theo loại
+            document.getElementById('title').style.color = type === 'love' ? '#ff4d94' : '#00d4ff';
+        }
+
+        function closeBox() {
+            document.getElementById('overlay').style.display = 'none';
+            document.getElementById('content-box').style.display = 'none';
+        }
+
+        // Tạo hạt bay nền
+        for (let i = 0; i < 50; i++) {
+            const dot = document.createElement('div');
+            dot.className = 'dot';
+            dot.style.left = Math.random() * 100 + 'vw';
+            dot.style.bottom = '-10px';
+            dot.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            dot.style.opacity = Math.random();
+            document.getElementById('stars-container').appendChild(dot);
+        }
+    </script>
+</body>
+</html>
